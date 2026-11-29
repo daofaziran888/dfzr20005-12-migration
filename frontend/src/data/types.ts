@@ -14,6 +14,8 @@ export type ModuleMeta = {
   entity: string
   desc: string
   fields: string[]
+  /** 登记时必填的字段；缺省表示 fields 全填。 */
+  requiredFields?: string[]
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>

@@ -69,6 +69,26 @@ npm run dev
 | 客诉反馈 | `customer_fb` | 客诉记录 | 客诉内容、涉及批次、处理进展 |
 | 设备维护 | `equip_maint` | 维护记录 | 设备名称、保养项目、保养周期 |
 
+## 溯源批次 V2 迁移
+
+溯源记录从内存登记迁移到持久化的 V2 批次身份库（SQLite，默认
+`backend/var/trace_identity.sqlite3`，可用 `TRACE_IDENTITY_DB` 覆盖）。
+
+- **新旧编号并存**：旧号 `TRAC-{蜂场}-{采收}-{灌装}` 已印在包装上，继续可解析；
+  V2 批次编号 `TRC2-{蜂场}-{采收}-{灌装}-{序号}` 由身份库分配。同一旧三段编号
+  对应多条录入时，序号区分不同批次。
+- **回填可中断续跑**：`POST /api/trace-identity/backfill/start|resume|pause`。
+  进度和已处理来源落盘，进程重启后自动续跑被中断的回填；重复导入同一旧批次
+  复用已有身份，不会分配第二个有效新号。
+- **解析与待核**：`GET /api/trace-identity/resolve?code=…&filling_id=…`。只有
+  「有效」批次参与唯一核定，多条有效记录或无法识别时返回「待核」及候选，不猜批次。
+- **客诉进件**：`POST /api/customer_fb` 可直接用买家包装上的旧号或 V2 号受理，
+  原号保存在 `原包装号`，关联成品批次；有歧义时 `进件状态=待核`，查清灌装批次后
+  用 `POST /api/trace-identity/intakes/{id}/clarify` 继续办理。
+- **读法切换**：`POST /api/trace-identity/read-mode`（`dual` / `v1` / `v2`）。
+  已受理的客诉始终保留原号，切回旧读法后仍能按当时的包装号码进入。
+- **核对入口**：前端「溯源迁移」页汇总有效新号计数、回填进度、批次身份和待核客诉。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。

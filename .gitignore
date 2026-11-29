@@ -88,9 +88,13 @@ desktop.ini
 
 # ===== 运行期本地文件 =====
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 *.pid
 *.seed
+# V2 批次身份库默认落盘目录
+backend/var/
 
 # BEGIN LOCAL BUILD EXCLUSIONS
 **/.git/**

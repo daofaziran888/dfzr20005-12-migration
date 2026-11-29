@@ -73,6 +73,12 @@ class Store:
                     pass
         return active
 
+    def reset(self) -> None:
+        """把内存表恢复成种子数据（测试/演练用），不影响已落盘的批次身份库。"""
+        self._tables = {
+            name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
+        }
+
     def overview(self) -> dict[str, object]:
         modules: list[dict[str, object]] = []
         for name in self.module_names():
